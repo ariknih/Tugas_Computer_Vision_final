@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import csv
 import datetime as dt
+import inspect
 import json
 import threading
 import time
@@ -150,6 +151,44 @@ def _pick_probe_layers(cnn_base: keras.Model) -> list[tuple[str, keras.layers.La
     return picked
 
 
+def _ensure_initializer_compat() -> None:
+    """Allow loading Keras 3.16+ models on older Keras 3.x lacking input_axes/output_axes."""
+    for name in (
+        "VarianceScaling",
+        "GlorotUniform",
+        "GlorotNormal",
+        "HeUniform",
+        "HeNormal",
+        "LecunUniform",
+        "LecunNormal",
+    ):
+        cls = getattr(keras.initializers, name, None)
+        if cls is None or getattr(cls.__init__, "_axis_compat_wrapped", False):
+            continue
+        params = inspect.signature(cls.__init__).parameters
+        if "input_axes" in params and "output_axes" in params:
+            continue
+        orig_init = cls.__init__
+
+        def _make_init(fn, allowed_params):
+            def _wrapped(self, *args, **kwargs):
+                if "input_axes" not in allowed_params:
+                    kwargs.pop("input_axes", None)
+                if "output_axes" not in allowed_params:
+                    kwargs.pop("output_axes", None)
+                return fn(self, *args, **kwargs)
+
+            _wrapped._axis_compat_wrapped = True
+            return _wrapped
+
+        cls.__init__ = _make_init(orig_init, params)
+
+
+def _load_keras_model(path: Path) -> keras.Model:
+    _ensure_initializer_compat()
+    return keras.models.load_model(path, compile=False)
+
+
 class ActivityPredictor:
     """Thread-safe split-stage CNN-BiLSTM + YOLOv8n + Helmet Head detector."""
 
@@ -206,7 +245,7 @@ class ActivityPredictor:
         if self.model_path is None:
             raise FileNotFoundError(f"File model .keras tidak ditemukan di {self.output_dir}")
 
-        self.model = keras.models.load_model(self.model_path)
+        self.model = _load_keras_model(self.model_path)
 
         rescaler = self.model.get_layer("mobilenet_normalization")
         cnn_base = self.model.get_layer("time_distributed_cnn").layer
@@ -244,7 +283,7 @@ class ActivityPredictor:
 
         helmet_path = self.output_dir / "helmet_head_classifier.keras"
         if helmet_path.exists():
-            self.helmet_model = keras.models.load_model(helmet_path)
+            self.helmet_model = _load_keras_model(helmet_path)
             hm = self.helmet_model
 
             @tf.function(

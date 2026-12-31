@@ -158,12 +158,15 @@ async function fetchHealth() {
     if (d.error) {
       pill.classList.add("error");
       txt.textContent = "Error Model";
+      pill.title = d.error;
     } else if (d.ready) {
       pill.classList.add("ready");
       txt.textContent = "CNN-BiLSTM Siap";
+      pill.title = d.warmup_ms ? `Model siap (warmup ${d.warmup_ms} ms)` : "Model siap";
     } else {
       pill.classList.add("warming");
       txt.textContent = "Warming Up AI...";
+      pill.title = "";
     }
   } catch (_) {}
 }
