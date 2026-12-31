@@ -1,0 +1,12 @@
+{
+    "total_images": 679,
+    "helmet_count": 163,
+    "no_helmet_count": 516,
+    "val_accuracy": 0.9632352941176471,
+    "val_f1_macro": 0.9494611668524713,
+    "labels": [
+        "helmet",
+        "no_helmet"
+    ],
+    "img_size": 96
+}

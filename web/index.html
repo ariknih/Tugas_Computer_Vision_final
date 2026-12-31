@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATCS Dishub x RawTheFinest — Monitoring Lalu Lintas & Pembelajaran CNN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ATCS Dishub Bandung <span class="brand-divider">×</span> RawTheFinest</div>
+          <div class="brand-sub">Deteksi Aktivitas Pengendara Motor (CNN-BiLSTM) &amp; Lab CNN Interaktif</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <button class="nav-btn active" data-page="beranda" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Beranda</span>
+        </button>
+        <button class="nav-btn" data-page="peta" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Peta Kamera</span>
+        </button>
+        <button class="nav-btn" data-page="live" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2" ry="2"/></svg>
+          <span>Live CCTV</span>
+        </button>
+        <button class="nav-btn" data-page="grafik" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Grafik Pelanggaran</span>
+        </button>
+        <button class="nav-btn" data-page="cnn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+          <span>Belajar CNN</span>
+        </button>
+      </nav>
+
+      <div class="topbar-status">
+        <div id="aiStatusPill" class="status-pill warming" role="status" aria-live="polite">
+          <span class="dot"></span>
+          <span id="aiStatusText">Memuat Model...</span>
+        </div>
+        <div id="wibClock" class="mono clock-badge">--:--:-- WIB</div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- ==================== BERANDA ==================== -->
+    <section id="page-beranda" class="page active" aria-labelledby="beranda-title">
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="eyebrow">AREA TRAFFIC CONTROL SYSTEM • PROTOTYPE LOKAL</div>
+          <h1 id="beranda-title">Pemantauan Lalu Lintas ATCS &amp; Deteksi Aktivitas Pengendara Motor</h1>
+          <p class="hero-desc">
+            Platform pemantauan persimpangan bergaya ATCS Dishub Kota Bandung yang terintegrasi langsung dengan model
+            <strong>CNN-BiLSTM (MobileNetV2 + Bidirectional LSTM)</strong> hasil training lokal, sekaligus dilengkapi modul
+            <strong>Pembelajaran Interaktif Convolutional Neural Network (CNN)</strong>.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-jump="live" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Buka Live Streaming CCTV
+            </button>
+            <button class="btn btn-secondary" data-jump="peta" type="button">Lihat Peta Kamera Bandung</button>
+            <button class="btn btn-secondary" data-jump="cnn" type="button">Eksplorasi Lab CNN Interaktif</button>
+          </div>
+        </div>
+        <div class="hero-kpis" id="heroKpis">
+          <div class="kpi-box">
+            <span class="kpi-label">Kamera Persimpangan</span>
+            <span class="kpi-val mono" id="kpiCameras">6</span>
+            <span class="kpi-sub">Titik pantau Bandung</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Akurasi Uji Model</span>
+            <span class="kpi-val mono" id="kpiAccuracy">--%</span>
+            <span class="kpi-sub" id="kpiF1">F1 Macro: --%</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Total Klip Dataset</span>
+            <span class="kpi-val mono" id="kpiClips">157</span>
+            <span class="kpi-sub" id="kpiClassesSub">8 kelas aktif dilatih</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Pelanggaran Terdeteksi</span>
+            <span class="kpi-val mono text-danger" id="kpiLiveViolations">0</span>
+            <span class="kpi-sub">Log sesi live lokal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-24">
+        <article class="card">
+          <div class="card-head">
+            <h2>Tentang Sistem ATCS &amp; Arsitektur Deteksi</h2>
+            <span class="badge badge-blue">Informasi Sistem</span>
+          </div>
+          <p class="muted">
+            Sebagaimana konsep <em>Area Traffic Control System (ATCS)</em> Dishub Kota Bandung, sistem ini mengoordinasikan pemantauan persimpangan jalan secara terpusat melalui beberapa komponen utama:
+          </p>
+          <ul class="feature-list">
+            <li><strong>Server &amp; AI Workstation:</strong> Menjalankan model terlatih <code>best_cnn_bilstm_activity.keras</code> untuk inferensi urutan 16 frame video (112×112 RGB).</li>
+            <li><strong>Wall Map &amp; Peta Persimpangan:</strong> Memetakan status tiap simpang secara visual (Aman vs Terdeteksi Pelanggaran).</li>
+            <li><strong>Video Surveillance &amp; Activity Detector:</strong> Membaca stream kamera atau video upload untuk mengklasifikasikan perilaku berkendara (<code>normal</code>, <code>weaving</code>, <code>overtaking</code>, <code>distracted_riding</code>, <code>smoking</code>).</li>
+            <li><strong>Imbauan Suara ATCS (Simulasi):</strong> Operator dapat mengirim log teguran langsung ke titik kamera yang terpantau melanggar.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Cakupan Kelas Aktivitas (Dataset Lokal + CCTV Baru)</h2>
+            <span class="badge badge-slate" id="classSummaryBadge">8 Aktif / 1 Cadangan</span>
+          </div>
+          <p class="muted">
+            Model dilatih ulang menggabungkan <code>dataset_activity/</code> (110 klip) dan track pengendara dari 5 video CCTV yang kamu upload (47 klip + 679 crop kepala helm).
+          </p>
+          <div id="classCatalogList" class="class-catalog"></div>
+        </article>
+      </div>
+
+      <article class="card mt-24">
+        <div class="card-head">
+          <h2>Pratinjau Kamera Persimpangan &amp; Log Deteksi Terbaru</h2>
+          <button class="btn btn-sm btn-secondary" data-jump="live" type="button">Kelola Semua Kamera</button>
+        </div>
+        <div class="grid-2">
+          <div id="homeCameraGrid" class="mini-cam-grid"></div>
+          <div>
+            <h3 class="subhead">Log Aktivitas &amp; Pelanggaran Terakhir</h3>
+            <div id="homeEventList" class="event-feed"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== PETA KAMERA ==================== -->
+    <section id="page-peta" class="page" aria-labelledby="peta-title">
+      <div class="page-head">
+        <div>
+          <h1 id="peta-title">Peta Lokasi Kamera CCTV ATCS Bandung</h1>
+          <p class="muted">Klik marker pada peta atau daftar persimpangan untuk melihat status deteksi AI dan membuka live stream.</p>
+        </div>
+        <div class="btn-group" role="group" aria-label="Mode Tampilan Peta">
+          <button id="btnMapOsm" class="btn btn-sm btn-primary" type="button">Peta Jalan (Leaflet)</button>
+          <button id="btnMapSvg" class="btn btn-sm btn-secondary" type="button">Wall Map Offline (SVG)</button>
+        </div>
+      </div>
+
+      <div class="map-layout mt-16">
+        <div class="card map-stage-card">
+          <div id="leafletMap" class="map-stage"></div>
+          <div id="svgMapFallback" class="map-stage svg-map-wrap hidden" aria-label="Peta skematis persimpangan Bandung"></div>
+        </div>
+
+        <aside class="card map-sidebar">
+          <div class="card-head">
+            <h2>Daftar Titik Kamera</h2>
+            <select id="mapFilterSelect" class="select-sm" aria-label="Filter status kamera">
+              <option value="all">Semua Kamera (6)</option>
+              <option value="violation">Ada Pelanggaran</option>
+              <option value="normal">Kondisi Normal</option>
+            </select>
+          </div>
+          <div id="mapCameraList" class="cam-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== LIVE STREAMING CCTV ==================== -->
+    <section id="page-live" class="page" aria-labelledby="live-title">
+      <div class="page-head">
+        <div>
+          <h1 id="live-title">Live Streaming CCTV &amp; Deteksi Aktivitas Real-Time</h1>
+          <p class="muted">Stream MJPEG berjalan langsung dengan overlay CNN-BiLSTM sliding-window, dilengkapi uji video upload.</p>
+        </div>
+        <div class="live-controls">
+          <label for="liveCameraSelect" class="sr-only">Pilih Kamera</label>
+          <select id="liveCameraSelect" class="select-md"></select>
+        </div>
+      </div>
+
+      <div class="live-layout mt-16">
+        <div class="card stream-card">
+          <div class="stream-header">
+            <div>
+              <span class="badge badge-danger" id="liveBadge">LIVE STREAM</span>
+              <strong id="liveCamTitle" class="ml-8">Simpang Dago</strong>
+            </div>
+            <span class="mono muted-sm" id="liveCamCorridor">-</span>
+          </div>
+          <div class="stream-frame-wrap">
+            <img id="liveStreamImg" alt="Live stream CCTV ATCS dengan anotasi deteksi aktivitas CNN-BiLSTM" />
+          </div>
+          <div class="speaker-bar">
+            <label for="speakerInput" class="speaker-label">Imbauan Suara ATCS:</label>
+            <input id="speakerInput" type="text" class="input-text" placeholder="Contoh: Pengendara motor di lajur kanan harap tertib dan pakai helm..." />
+            <button id="btnSendSpeaker" class="btn btn-primary btn-sm" type="button">Kirim Imbauan</button>
+          </div>
+        </div>
+
+        <aside class="card telemetry-card">
+          <div class="card-head">
+            <h2>Telemetri AI Real-Time</h2>
+            <span id="livePredBadge" class="badge badge-slate">Menunggu</span>
+          </div>
+          <div class="telemetry-main">
+            <div class="tele-label">Aktivitas Terdeteksi</div>
+            <div class="tele-value" id="livePredName">-</div>
+            <div class="tele-desc" id="livePredDesc">Menunggu hasil inferensi frame...</div>
+            <div class="tele-stats-row">
+              <div><span class="muted-sm">Confidence</span><div class="mono big-num" id="livePredConf">0%</div></div>
+              <div><span class="muted-sm">Latency</span><div class="mono big-num" id="livePredLatency">- ms</div></div>
+              <div><span class="muted-sm">Throughput</span><div class="mono big-num" id="livePredFps">- FPS</div></div>
+            </div>
+          </div>
+
+          <h3 class="subhead mt-16">Pengendara Terkotaki di Kamera Ini</h3>
+          <div id="liveRiderTracks" class="event-feed compact"></div>
+
+          <h3 class="subhead mt-16">Probabilitas Kelas (Track Utama)</h3>
+          <div id="liveProbsBars" class="prob-bars"></div>
+
+          <h3 class="subhead mt-16">Log Kamera Ini</h3>
+          <div id="liveCamEvents" class="event-feed compact"></div>
+        </aside>
+      </div>
+
+      <div class="card mt-24">
+        <div class="card-head">
+          <h2>Semua Titik CCTV (Snapshot Periodik)</h2>
+          <span class="muted-sm">Klik kamera untuk memindahkan stream utama</span>
+        </div>
+        <div id="allCamerasGrid" class="cam-grid-6"></div>
+      </div>
+
+      <div class="card mt-24">
+        <div class="card-head">
+          <h2>Uji Deteksi Video Sendiri / Sampel Dataset</h2>
+          <span class="badge badge-blue">Inference Mandiri</span>
+        </div>
+        <div class="upload-grid">
+          <form id="uploadForm" class="upload-box">
+            <label for="videoFileInput" class="upload-label">Unggah Video Pengendara Motor (.mp4, .avi, .mov, .mkv, .webm)</label>
+            <input id="videoFileInput" type="file" accept=".mp4,.avi,.mov,.mkv,.webm" class="file-input" />
+            <div class="upload-actions">
+              <button id="btnPredictUpload" class="btn btn-primary" type="submit">Analisis Video Upload</button>
+            </div>
+            <div class="divider-or">atau uji cepat dari klip dataset lokal:</div>
+            <div class="sample-row">
+              <label for="sampleVideoSelect" class="sr-only">Pilih video sampel</label>
+              <select id="sampleVideoSelect" class="select-md"></select>
+              <button id="btnPredictSample" class="btn btn-secondary" type="button">Uji Klip Ini</button>
+            </div>
+          </form>
+
+          <div id="uploadResultBox" class="upload-result empty">
+            <p class="muted">Hasil prediksi CNN-BiLSTM (kelas aktivitas, confidence, latency, model-FPS, dan probabilitas per kelas) akan tampil di sini.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GRAFIK PELANGGARAN ==================== -->
+    <section id="page-grafik" class="page" aria-labelledby="grafik-title">
+      <div class="page-head">
+        <div>
+          <h1 id="grafik-title">Grafik Pelanggaran &amp; Evaluasi Kinerja Model</h1>
+          <p class="muted">Gabungan metrik evaluasi asli data uji (17 video test dari notebook) dan log deteksi live CCTV lokal.</p>
+        </div>
+        <button id="btnExportCsv" class="btn btn-secondary btn-sm" type="button">Ekspor Log Deteksi (CSV)</button>
+      </div>
+
+      <div class="kpi-row-4 mt-16" id="evalKpis"></div>
+
+      <div class="grid-2 mt-24">
+        <article class="card">
+          <div class="card-head">
+            <h2>Metrik Per Kelas (Precision, Recall, F1-Score)</h2>
+            <span class="badge badge-blue">Data Uji Asli</span>
+          </div>
+          <div id="perClassChart" class="svg-chart-box"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Distribusi Deteksi Live CCTV &amp; Pelanggaran</h2>
+            <span class="badge badge-danger">Live Telemetry</span>
+          </div>
+          <div id="liveViolationChart" class="svg-chart-box"></div>
+        </article>
+      </div>
+
+      <div class="grid-2 mt-24">
+        <article class="card">
+          <div class="card-head">
+            <h2>Kurva Training &amp; Validasi (5 Epoch)</h2>
+            <span class="muted-sm">Sumber: outputs_activity/training_log.csv</span>
+          </div>
+          <div id="trainingCurveChart" class="svg-chart-box"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Confusion Matrix &amp; Kesalahan Klasifikasi</h2>
+            <span class="muted-sm">Sumber: outputs_activity/test_predictions.csv</span>
+          </div>
+          <div id="cmTableWrap"></div>
+          <div id="confusionInsights" class="insight-box mt-12"></div>
+        </article>
+      </div>
+
+      <article class="card mt-24">
+        <div class="card-head">
+          <h2>Riwayat Deteksi Pelanggaran &amp; Evaluasi Test</h2>
+          <div class="btn-group">
+            <button class="btn btn-sm btn-secondary active" id="tabEventsLive" type="button">Log Live CCTV</button>
+            <button class="btn btn-sm btn-secondary" id="tabEventsTest" type="button">Hasil 17 Klip Uji</button>
+          </div>
+        </div>
+        <div id="analyticsTableWrap" class="table-scroll"></div>
+      </article>
+    </section>
+
+    <!-- ==================== PEMBELAJARAN INTERAKTIF CNN ==================== -->
+    <section id="page-cnn" class="page" aria-labelledby="cnn-title">
+      <div class="page-head">
+        <div>
+          <h1 id="cnn-title">Pembelajaran Interaktif Convolutional Neural Network (CNN)</h1>
+          <p class="muted">Pelajari cara kerja ekstraksi fitur visual CNN, operasi konvolusi 2D, aktivasi ReLU, Pooling, hingga alur temporal CNN-BiLSTM pada motor.</p>
+        </div>
+      </div>
+
+      <!-- Modul 1: Arsitektur CNN-BiLSTM Interaktif -->
+      <article class="card mt-16">
+        <div class="card-head">
+          <h2>1. Alur Pipeline CNN-BiLSTM RawTheFinest (Klik Tahap untuk Detail)</h2>
+          <span class="badge badge-blue">Arsitektur Model</span>
+        </div>
+        <div class="pipeline-steps" id="pipelineSteps">
+          <button class="pipe-node active" data-step="input" type="button">
+            <span class="pipe-num">01</span>
+            <strong>Input Video Klip</strong>
+            <span class="mono muted-sm">16 × 112 × 112 × 3</span>
+          </button>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <button class="pipe-node" data-step="conv" type="button">
+            <span class="pipe-num">02</span>
+            <strong>TimeDistributed CNN</strong>
+            <span class="mono muted-sm">MobileNetV2 (ImageNet)</span>
+          </button>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <button class="pipe-node" data-step="pool" type="button">
+            <span class="pipe-num">03</span>
+            <strong>Global Avg Pooling</strong>
+            <span class="mono muted-sm">16 × 1280 Vektor</span>
+          </button>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <button class="pipe-node" data-step="bilstm" type="button">
+            <span class="pipe-num">04</span>
+            <strong>Bidirectional LSTM</strong>
+            <span class="mono muted-sm">2 × 128 Unit Temporal</span>
+          </button>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <button class="pipe-node" data-step="softmax" type="button">
+            <span class="pipe-num">05</span>
+            <strong>Dense + Softmax</strong>
+            <span class="mono muted-sm">5 Kelas Aktivitas</span>
+          </button>
+        </div>
+        <div id="pipelineExplain" class="pipeline-explain mt-12"></div>
+      </article>
+
+      <!-- Modul 2: Simulator Konvolusi 2D + Real MobileNetV2 Feature Maps -->
+      <div class="grid-2 mt-24">
+        <article class="card">
+          <div class="card-head">
+            <h2>2. Simulator Kernel Konvolusi 2D Interaktif</h2>
+            <span class="badge badge-slate">Eksperimen Filter</span>
+          </div>
+          <div class="cnn-controls">
+            <div>
+              <label for="cnnSampleSelect" class="field-label">Frame Video Pengendara:</label>
+              <select id="cnnSampleSelect" class="select-md"></select>
+            </div>
+            <div>
+              <label for="kernelPresetSelect" class="field-label">Preset Kernel 3×3:</label>
+              <select id="kernelPresetSelect" class="select-md">
+                <option value="sobel_x">Sobel Vertikal (Tepi Vertikal)</option>
+                <option value="sobel_y">Sobel Horizontal (Tepi Horizontal)</option>
+                <option value="edge">Laplacian (Deteksi Tepi Menyeluruh)</option>
+                <option value="sharpen">Sharpen (Penajam Detail)</option>
+                <option value="blur">Box Blur (Penghalusan)</option>
+                <option value="identity">Identitas (Tanpa Perubahan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kernel-editor-row mt-12">
+            <div>
+              <div class="field-label">Matriks Kernel 3×3 (Bisa Diedit):</div>
+              <div id="kernelInputs" class="kernel-grid" aria-label="Editor matriks kernel 3 kali 3"></div>
+            </div>
+            <div class="kernel-help">
+              <p class="muted-sm">Setiap piksel keluaran dihitung dari <strong>dot product</strong> jendela 3×3 piksel citra dengan bobot kernel, lalu dilewatkan ke fungsi aktivasi <strong>ReLU: max(0, z)</strong> dan diperkecil ukurannya oleh <strong>Max Pooling 2×2</strong>.</p>
+              <button id="btnRunConvolve" class="btn btn-primary mt-8" type="button">Jalankan Konvolusi &amp; Feature Map</button>
+            </div>
+          </div>
+
+          <div id="cnnStageImages" class="cnn-stage-grid mt-16"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>3. Kalkulator Piksel Konvolusi (7×7 Patch Asli)</h2>
+            <span class="badge badge-blue">Klik Sel 5×5 Tengah</span>
+          </div>
+          <p class="muted-sm">Arahkan atau klik salah satu sel di area tengah grid 7×7 (dari frame motor di samping) untuk melihat perhitungan matematis konvolusi 3×3 secara langsung.</p>
+          <div class="math-explorer mt-12">
+            <div>
+              <div class="field-label">Patch Grayscale 7×7 (Intensitas 0–255)</div>
+              <div id="pixelPatchGrid" class="patch-grid"></div>
+            </div>
+            <div id="convMathBox" class="conv-math-box">
+              <div class="muted-sm">Klik sel pada patch 7×7 untuk melihat langkah perkalian kernel × piksel.</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Modul 3: Real MobileNetV2 Feature Maps -->
+      <article class="card mt-24">
+        <div class="card-head">
+          <h2>4. Peta Fitur Nyata (Feature Maps) Model MobileNetV2 Terlatih</h2>
+          <span class="muted-sm">Diekstrak langsung dari layer konvolusi <code>best_cnn_bilstm_activity.keras</code></span>
+        </div>
+        <div id="mobilenetStagesWrap" class="mobilenet-stages"></div>
+      </article>
+
+      <!-- Modul 4: Mini Kuis Interaktif -->
+      <article class="card mt-24">
+        <div class="card-head">
+          <h2>5. Kuis Singkat Pemahaman CNN &amp; Deteksi Aktivitas</h2>
+          <span id="quizScoreBadge" class="badge badge-blue">Skor: 0 / 5</span>
+        </div>
+        <div id="cnnQuizContainer" class="quiz-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>RawTheFinest Local ATCS Prototype — Running on Local Flask + TensorFlow CNN-BiLSTM</span>
+      <span class="mono">Dataset: dataset_activity/ (Read-Only) • Model: outputs_activity/</span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
